@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Smooth Dots Fill</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: white;
+        height: 100%;
+        width: 100%;
+    }
+
+    #container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+    }
+
+    .dot {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: black;
+        border-radius: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .dot.show {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+
+    #finalImage {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1.5s ease;
+        z-index: 10;
+        pointer-events: none;
+    }
+
+    #finalImage.show {
+        opacity: 1;
+    }
+</style>
+</head>
+<body>
+
+<div id="container"></div>
+<img id="finalImage" src="pic.jpg" alt="Final Image">
+
+<script>
+const container = document.getElementById("container");
+const finalImage = document.getElementById("finalImage");
+
+const dotSpacing = 20;
+const dots = [];
+let index = 0;
+
+const screenW = window.innerWidth;
+const screenH = window.innerHeight;
+
+const cols = Math.floor(screenW / dotSpacing);
+const rows = Math.floor(screenH / dotSpacing);
+const totalDots = cols * rows;
+
+// 🔥 вычисляем смещение чтобы сетка была по центру
+const offsetX = (screenW - cols * dotSpacing) / 2;
+const offsetY = (screenH - rows * dotSpacing) / 2;
+
+// создаём центрированную сетку
+for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+        dots.push({
+            x: offsetX + i * dotSpacing + dotSpacing / 2,
+            y: offsetY + j * dotSpacing + dotSpacing / 2
+        });
+    }
+}
+
+// центр экрана
+const centerX = screenW / 2;
+const centerY = screenH / 2;
+
+// сортировка от центра
+dots.sort((a, b) => {
+    const distA = Math.hypot(a.x - centerX, a.y - centerY);
+    const distB = Math.hypot(b.x - centerX, b.y - centerY);
+    return distA - distB;
+});
+
+function createDot(x, y) {
+    const dot = document.createElement("div");
+    dot.classList.add("dot");
+    dot.style.left = x + "px";
+    dot.style.top = y + "px";
+    container.appendChild(dot);
+
+    requestAnimationFrame(() => {
+        dot.classList.add("show");
+    });
+}
+
+// первая точка строго по сетке
+createDot(dots[0].x, dots[0].y);
+index = 1;
+
+document.body.addEventListener("click", () => {
+
+    if (index >= totalDots) return;
+
+    createDot(dots[index].x, dots[index].y);
+    index++;
+
+    if (index >= totalDots) {
+        setTimeout(() => {
+            finalImage.classList.add("show");
+        }, 800);
+    }
+});
+</script>
+
+</body>
+</html>
+
+
